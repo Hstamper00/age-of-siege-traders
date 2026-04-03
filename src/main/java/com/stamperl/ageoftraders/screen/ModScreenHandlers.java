@@ -8,6 +8,11 @@ import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.util.Identifier;
 
 public final class ModScreenHandlers {
+	public static final ScreenHandlerType<BankScreenHandler> BANK = Registry.register(
+		Registries.SCREEN_HANDLER,
+		new Identifier(TheAgeOfTradersMod.MOD_ID, "bank"),
+		new ExtendedScreenHandlerType<>(BankScreenHandler::new)
+	);
 	public static final ScreenHandlerType<TraderScreenHandler> TRADER = Registry.register(
 		Registries.SCREEN_HANDLER,
 		new Identifier(TheAgeOfTradersMod.MOD_ID, "trader"),

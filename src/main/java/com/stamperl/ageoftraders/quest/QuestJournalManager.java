@@ -1,5 +1,6 @@
 package com.stamperl.ageoftraders.quest;
 
+import com.stamperl.ageoftraders.item.ModItems;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -34,6 +35,11 @@ public final class QuestJournalManager {
 		for (int i = 0; i < player.getInventory().size(); i++) {
 			ItemStack stack = player.getInventory().getStack(i);
 			if (isJournal(stack)) {
+				if (stack.isOf(Items.WRITTEN_BOOK)) {
+					ItemStack migrated = migrateLegacyJournal(stack);
+					player.getInventory().setStack(i, migrated);
+					return migrated;
+				}
 				return stack;
 			}
 		}
@@ -41,14 +47,14 @@ public final class QuestJournalManager {
 	}
 
 	private static ItemStack createJournal() {
-		ItemStack stack = new ItemStack(Items.WRITTEN_BOOK);
+		ItemStack stack = new ItemStack(ModItems.QUEST_JOURNAL);
 		stack.getOrCreateNbt().putBoolean(JOURNAL_FLAG, true);
 		writeJournal(stack, null);
 		return stack;
 	}
 
 	private static boolean isJournal(ItemStack stack) {
-		return stack.isOf(Items.WRITTEN_BOOK)
+		return (stack.isOf(Items.WRITTEN_BOOK) || stack.isOf(ModItems.QUEST_JOURNAL))
 			&& stack.hasNbt()
 			&& stack.getNbt().getBoolean(JOURNAL_FLAG);
 	}
@@ -59,6 +65,13 @@ public final class QuestJournalManager {
 		nbt.putString("title", "Snik's Contract Ledger");
 		nbt.putString("author", "Snik Waxgrundle");
 		nbt.putInt("generation", 0);
+		nbt.putBoolean("JournalHasActiveQuest", activeQuest != null);
+		nbt.putString("JournalQuestTitle", activeQuest == null ? "" : activeQuest.definition().title());
+		nbt.putString("JournalDescription", activeQuest == null ? "" : activeQuest.definition().description());
+		nbt.putString("JournalRewardText", activeQuest == null ? "Reward: 0 coins" : "Reward: " + activeQuest.rewardCoins() + " coins");
+		nbt.putString("JournalProgressText", activeQuest == null ? "Completed: 0 / 0" : "Completed: " + activeQuest.progress() + " / " + activeQuest.targetCount());
+		nbt.putString("JournalTargetText", activeQuest == null ? "Target: None" : "Target: " + targetLabel(activeQuest));
+		nbt.putString("JournalStatusText", activeQuest == null ? "No active quest" : (activeQuest.isComplete() ? "Ready to claim" : "In progress"));
 
 		stack.setCustomName(Text.literal("Quest Ledger"));
 
@@ -99,5 +112,15 @@ public final class QuestJournalManager {
 			case KILL_ENTITY, KILL_SIEGE -> "Defeat " + activeQuest.targetCount();
 			case COLLECT_ITEM -> "Deliver " + activeQuest.targetCount();
 		};
+	}
+
+	private static ItemStack migrateLegacyJournal(ItemStack legacyStack) {
+		ItemStack migrated = new ItemStack(ModItems.QUEST_JOURNAL);
+		if (legacyStack.hasNbt()) {
+			migrated.setNbt(legacyStack.getNbt().copy());
+		}
+		migrated.getOrCreateNbt().putBoolean(JOURNAL_FLAG, true);
+		migrated.setCustomName(Text.literal("Quest Ledger"));
+		return migrated;
 	}
 }

@@ -2,6 +2,7 @@ package com.stamperl.ageoftraders.quest;
 
 import com.stamperl.ageoftraders.bank.TraderBankState;
 import com.stamperl.ageoftraders.economy.TraderAgeSnapshot;
+import com.stamperl.ageoftraders.item.ModItems;
 import com.stamperl.ageoftraders.progression.GuildProgressState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.HostileEntity;
@@ -94,14 +95,40 @@ public final class QuestManager {
 			player.sendMessage(Text.literal("You no longer carry the required goods.").formatted(Formatting.RED), true);
 			return false;
 		}
-		TraderBankState.get(player.getServer()).credit(active.rewardCoins());
+		for (ItemStack rewardStack : ModItems.createCoinRewardStacks(active.rewardCoins())) {
+			if (!player.getInventory().insertStack(rewardStack.copy())) {
+				player.dropItem(rewardStack, false);
+			}
+		}
 		GuildProgressState.get(player.getServer()).addQuestReputation(3 + age.level());
-		player.sendMessage(Text.literal("Quest completed. Treasury gained " + active.rewardCoins() + " coins.")
+		player.sendMessage(Text.literal("Quest completed. Received " + active.rewardCoins() + " coins.")
 			.formatted(Formatting.GOLD), true);
 		data.setActiveQuest(null);
 		ensureOffers(player, age);
 		state.markDirty();
 		QuestJournalManager.sync(player, null);
+		return true;
+	}
+
+	public static boolean cancelActiveQuest(ServerPlayerEntity player, TraderAgeSnapshot age) {
+		QuestState state = QuestState.get(player.getServer());
+		PlayerQuestData data = state.getOrCreate(player.getUuid());
+		QuestOffer active = data.activeQuest();
+		if (active == null) {
+			player.sendMessage(Text.literal("You have no active quest to cancel.").formatted(Formatting.YELLOW), true);
+			return false;
+		}
+		active.setProgress(0);
+		data.setActiveQuest(null);
+		int desiredOffers = desiredOfferCount(player);
+		if (data.offers().size() >= desiredOffers && !data.offers().isEmpty()) {
+			data.offers().remove(data.offers().size() - 1);
+		}
+		data.offers().add(0, active);
+		ensureOffers(player, age);
+		state.markDirty();
+		QuestJournalManager.sync(player, null);
+		player.sendMessage(Text.literal("Contract canceled. You may choose a new one.").formatted(Formatting.YELLOW), true);
 		return true;
 	}
 

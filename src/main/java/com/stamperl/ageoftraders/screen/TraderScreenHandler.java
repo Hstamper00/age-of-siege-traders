@@ -32,6 +32,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TraderScreenHandler extends ScreenHandler {
+	private static final int PANEL_WIDTH = TradersUiLayout.PANEL_WIDTH;
+	private static final int INVENTORY_X = TradersUiLayout.INVENTORY_GRID_X;
+	private static final int INVENTORY_Y = TradersUiLayout.INVENTORY_GRID_Y;
+	private static final int HOTBAR_Y = TradersUiLayout.HOTBAR_Y;
 	private static final int DISPLAY_SIZE = 10;
 	private static final int BUY_DISPLAY_SIZE = 5;
 	private static final int SELL_INPUT_INDEX = 7;
@@ -43,7 +47,9 @@ public class TraderScreenHandler extends ScreenHandler {
 	private final TraderCategory category;
 	private final TraderScreenMode mode;
 	private final SimpleInventory displayInventory = new SimpleInventory(DISPLAY_SIZE);
-	private final PropertyDelegate properties = new ArrayPropertyDelegate(6);
+	private static final int PROPERTY_PAGE = 8;
+	private static final int PROPERTY_TOTAL_PAGES = 9;
+	private final PropertyDelegate properties = new ArrayPropertyDelegate(10);
 	private int page;
 
 	public TraderScreenHandler(int syncId, PlayerInventory playerInventory, PacketByteBuf buf) {
@@ -61,36 +67,41 @@ public class TraderScreenHandler extends ScreenHandler {
 		addProperties(properties);
 
 		if (mode == TraderScreenMode.BUY) {
-			addSlot(new DisplaySlot(displayInventory, 0, 32, 22));
-			addSlot(new DisplaySlot(displayInventory, 1, 50, 22));
-			addSlot(new DisplaySlot(displayInventory, 2, 68, 22));
-			addSlot(new DisplaySlot(displayInventory, 3, 86, 22));
-			addSlot(new DisplaySlot(displayInventory, 4, 104, 22));
-			addSlot(new DisplaySlot(displayInventory, PREVIOUS_INDEX, 158, 22));
-			addSlot(new DisplaySlot(displayInventory, NEXT_INDEX, 176, 22));
+			addSlot(new DisplaySlot(displayInventory, 0, 34, 105));
+			addSlot(new DisplaySlot(displayInventory, 1, 34, 133));
+			addSlot(new DisplaySlot(displayInventory, 2, 34, 161));
+			addSlot(new DisplaySlot(displayInventory, 3, 34, 189));
+			addSlot(new DisplaySlot(displayInventory, 4, 34, 217));
+			addSlot(new HiddenDisplaySlot(displayInventory, PREVIOUS_INDEX));
+			addSlot(new HiddenDisplaySlot(displayInventory, NEXT_INDEX));
 			for (int i = 7; i < DISPLAY_SIZE; i++) {
 				addSlot(new HiddenDisplaySlot(displayInventory, i));
 			}
+		} else if (mode == TraderScreenMode.SELL) {
+			addSlot(new DisplaySlot(displayInventory, 0, 34, 105));
+			addSlot(new DisplaySlot(displayInventory, 1, 34, 129));
+			addSlot(new DisplaySlot(displayInventory, 2, 34, 153));
+			addSlot(new DisplaySlot(displayInventory, 3, 34, 177));
+			addSlot(new DisplaySlot(displayInventory, 4, 34, 201));
+			addSlot(new HiddenDisplaySlot(displayInventory, 5));
+			addSlot(new HiddenDisplaySlot(displayInventory, 6));
+			addSlot(new SellInputSlot(displayInventory, SELL_INPUT_INDEX, 306, 138, true));
+			addSlot(new DisplaySlot(displayInventory, SELL_ACTION_INDEX, 386, 138));
+			addSlot(new DisplaySlot(displayInventory, BANK_INDEX, 531, 138));
 		} else {
-			addSlot(new DisplaySlot(displayInventory, 0, 34, 28));
-			addSlot(new DisplaySlot(displayInventory, 1, 56, 28));
-			addSlot(new DisplaySlot(displayInventory, 2, 78, 28));
-			addSlot(new DisplaySlot(displayInventory, 3, 100, 28));
-			addSlot(new DisplaySlot(displayInventory, 4, 122, 28));
-			addSlot(new DisplaySlot(displayInventory, 5, 170, 28));
-			addSlot(new DisplaySlot(displayInventory, 6, 192, 28));
-			addSlot(new SellInputSlot(displayInventory, SELL_INPUT_INDEX, 56, 78, mode == TraderScreenMode.SELL));
-			addSlot(new DisplaySlot(displayInventory, SELL_ACTION_INDEX, 100, 78));
-			addSlot(new DisplaySlot(displayInventory, BANK_INDEX, 170, 78));
+			for (int i = 0; i < BANK_INDEX; i++) {
+				addSlot(new HiddenDisplaySlot(displayInventory, i));
+			}
+			addSlot(new DisplaySlot(displayInventory, BANK_INDEX, 351, 147));
 		}
 
 		for (int row = 0; row < 3; row++) {
 			for (int column = 0; column < 9; column++) {
-				addSlot(new Slot(playerInventory, column + row * 9 + 9, 38 + column * 18, 138 + row * 18));
+				addSlot(new Slot(playerInventory, column + row * 9 + 9, INVENTORY_X + column * 18, INVENTORY_Y + row * 18));
 			}
 		}
 		for (int column = 0; column < 9; column++) {
-			addSlot(new Slot(playerInventory, column, 38 + column * 18, 196));
+			addSlot(new Slot(playerInventory, column, INVENTORY_X + column * 18, HOTBAR_Y));
 		}
 
 		refreshDisplay(playerInventory.player);
@@ -124,6 +135,30 @@ public class TraderScreenHandler extends ScreenHandler {
 
 	public int getCurrentDiscountPercent() {
 		return properties.get(5);
+	}
+
+	public int getSellPreview() {
+		return properties.get(6);
+	}
+
+	public int getSellState() {
+		return properties.get(7);
+	}
+
+	public int getCurrentPage() {
+		return properties.get(PROPERTY_PAGE);
+	}
+
+	public int getTotalPages() {
+		return properties.get(PROPERTY_TOTAL_PAGES);
+	}
+
+	public boolean hasPreviousPage() {
+		return getCurrentPage() > 0;
+	}
+
+	public boolean hasNextPage() {
+		return getCurrentPage() + 1 < getTotalPages();
 	}
 
 	@Override
@@ -270,10 +305,14 @@ public class TraderScreenHandler extends ScreenHandler {
 		long nextUnlock = category == null ? -1L : TraderOfferRegistry.nextUnlockFor(category, age, balance);
 		properties.set(3, nextUnlock < 0L ? -1 : (int) Math.min(Integer.MAX_VALUE, nextUnlock));
 		List<List<OfferView>> buyPages = mode == TraderScreenMode.BUY ? buildBuyPages(age, balance) : List.of();
+		properties.set(PROPERTY_TOTAL_PAGES, Math.max(1, buyPages.size()));
+		properties.set(PROPERTY_PAGE, Math.max(0, page));
 		properties.set(4, buyPages.isEmpty() ? 0 : buyPages.get(Math.min(page, buyPages.size() - 1)).get(0).offer().treasuryTier());
 		properties.set(5, progress.getTraderDiscountPercent(balance));
 		ItemStack sellInput = displayInventory.getStack(SELL_INPUT_INDEX);
 		int sellPreview = ItemValueService.getSellValue(sellInput, age);
+		properties.set(6, Math.max(0, sellPreview));
+		properties.set(7, sellInput.isEmpty() ? 0 : (sellPreview > 0 ? 1 : 2));
 		if (mode == TraderScreenMode.BUY) {
 			List<OfferView> offers = currentOfferViews(age, balance);
 			for (int i = 0; i < DISPLAY_SIZE; i++) {
@@ -283,11 +322,14 @@ public class TraderScreenHandler extends ScreenHandler {
 					TraderOffer offer = offerView.offer();
 					ItemStack displayStack = offer.createStack();
 					int discountedPrice = discountedPrice(offer.price(), properties.get(5));
-					if (offerView.locked()) {
-						displayStack.setCustomName(Text.literal("Locked: " + displayStack.getName().getString() + " - " + discountedPrice + "c"));
-					} else {
-						displayStack.setCustomName(Text.literal(displayStack.getName().getString() + " - " + discountedPrice + "c"));
-					}
+					boolean affordable = balance >= discountedPrice;
+					String title = displayStack.getName().getString();
+					displayStack.setCustomName(Text.literal(title));
+					displayStack.getOrCreateNbt().putString("TraderUiTitle", title);
+					displayStack.getOrCreateNbt().putString("TraderUiPrice", discountedPrice + " coins");
+					displayStack.getOrCreateNbt().putBoolean("TraderUiLocked", offerView.locked());
+					displayStack.getOrCreateNbt().putBoolean("TraderUiAffordable", affordable);
+					displayStack.getOrCreateNbt().putString("TraderUiSubtitle", offerView.locked() ? "Locked by treasury tier" : (affordable ? "Ready to buy" : "Need more treasury"));
 					displayInventory.setStack(i, displayStack);
 				}
 			}
@@ -303,20 +345,28 @@ public class TraderScreenHandler extends ScreenHandler {
 				refreshDisplay(player);
 				return;
 			}
+			properties.set(PROPERTY_TOTAL_PAGES, Math.max(1, allPages.size()));
+			properties.set(PROPERTY_PAGE, Math.max(0, page));
 		} else if (mode == TraderScreenMode.SELL) {
-			displayInventory.setStack(0, named(ModItems.COPPER_COIN, "Copper Coin = 1"));
-			displayInventory.setStack(1, named(ModItems.IRON_COIN, "Iron Coin = 2"));
-			displayInventory.setStack(2, named(ModItems.GOLD_COIN, "Gold Coin = 5"));
-			displayInventory.setStack(3, named(ModItems.DIAMOND_COIN, "Diamond Coin = 10"));
-			displayInventory.setStack(4, named(ModItems.NETHERITE_COIN, "Netherite Coin = 25"));
+			displayInventory.setStack(0, infoNamed(ModItems.COPPER_COIN, "Copper Coin", "Worth 1 coin"));
+			displayInventory.setStack(1, infoNamed(ModItems.IRON_COIN, "Iron Coin", "Worth 2 coins"));
+			displayInventory.setStack(2, infoNamed(ModItems.GOLD_COIN, "Gold Coin", "Worth 5 coins"));
+			displayInventory.setStack(3, infoNamed(ModItems.DIAMOND_COIN, "Diamond Coin", "Worth 10 coins"));
+			displayInventory.setStack(4, infoNamed(ModItems.NETHERITE_COIN, "Netherite Coin", "Worth 25 coins"));
 			displayInventory.setStack(PREVIOUS_INDEX, ItemStack.EMPTY);
 			displayInventory.setStack(NEXT_INDEX, ItemStack.EMPTY);
-			displayInventory.setStack(SELL_ACTION_INDEX, named(Items.EMERALD, sellInput.isEmpty() ? "Sell Goods" : "Sell Goods - " + sellPreview + "c"));
-			displayInventory.setStack(BANK_INDEX, named(Items.GOLD_NUGGET, sellInput.isEmpty() ? "Bank " + bank.getBalance() + "c" : "Bank " + bank.getBalance() + "c | Sell " + sellPreview + "c"));
+			displayInventory.setStack(SELL_ACTION_INDEX, infoNamed(Items.EMERALD, "Confirm Sale", sellInput.isEmpty()
+				? "Insert goods to begin"
+				: (sellPreview > 0 ? "Receive " + sellPreview + " coins" : "This item cannot be sold")));
+			displayInventory.setStack(BANK_INDEX, infoNamed(Items.GOLD_NUGGET, "Shared Treasury", sellInput.isEmpty()
+				? "Current: " + bank.getBalance() + " coins"
+				: "After sale: " + (bank.getBalance() + Math.max(0, sellPreview)) + " coins"));
 		} else {
 			for (int i = 0; i < DISPLAY_SIZE; i++) {
 				displayInventory.setStack(i, ItemStack.EMPTY);
 			}
+			properties.set(PROPERTY_TOTAL_PAGES, 1);
+			properties.set(PROPERTY_PAGE, 0);
 		}
 		sendContentUpdates();
 	}
@@ -361,6 +411,14 @@ public class TraderScreenHandler extends ScreenHandler {
 	private static ItemStack named(net.minecraft.item.Item item, String name) {
 		ItemStack stack = new ItemStack(item);
 		stack.setCustomName(Text.literal(name));
+		return stack;
+	}
+
+	private static ItemStack infoNamed(net.minecraft.item.Item item, String title, String subtitle) {
+		ItemStack stack = new ItemStack(item);
+		stack.setCustomName(Text.literal(title));
+		stack.getOrCreateNbt().putString("TraderUiTitle", title);
+		stack.getOrCreateNbt().putString("TraderUiSubtitle", subtitle);
 		return stack;
 	}
 

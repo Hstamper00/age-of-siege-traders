@@ -4,6 +4,7 @@ import com.stamperl.ageoftraders.item.CoinTier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.math.BlockPos;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -19,6 +20,8 @@ public final class AgeOfSiegeAccess {
 	private static final String CREDIT_TREASURY_KEY = "credit_treasury";
 	private static final String SPEND_TREASURY_KEY = "spend_treasury";
 	private static final String SET_TREASURY_KEY = "set_treasury";
+	private static final String SET_BANK_POSITION_KEY = "set_bank_position";
+	private static final String CLEAR_BANK_POSITION_KEY = "clear_bank_position";
 
 	private AgeOfSiegeAccess() {
 	}
@@ -81,6 +84,33 @@ public final class AgeOfSiegeAccess {
 		if (consumer != null) {
 			consumer.accept(server, amount);
 		}
+	}
+
+	public static void setTrackedBank(MinecraftServer server, BlockPos pos, String dimensionId, int protectionCap) {
+		BiConsumer<MinecraftServer, NbtCompound> consumer = getApiEntry(SET_BANK_POSITION_KEY);
+		if (consumer == null || pos == null) {
+			return;
+		}
+		NbtCompound request = new NbtCompound();
+		request.putInt("x", pos.getX());
+		request.putInt("y", pos.getY());
+		request.putInt("z", pos.getZ());
+		request.putString("dimension", dimensionId == null ? "minecraft:overworld" : dimensionId);
+		request.putInt("protectionCap", protectionCap);
+		consumer.accept(server, request);
+	}
+
+	public static void clearTrackedBank(MinecraftServer server, BlockPos pos, String dimensionId) {
+		BiConsumer<MinecraftServer, NbtCompound> consumer = getApiEntry(CLEAR_BANK_POSITION_KEY);
+		if (consumer == null || pos == null) {
+			return;
+		}
+		NbtCompound request = new NbtCompound();
+		request.putInt("x", pos.getX());
+		request.putInt("y", pos.getY());
+		request.putInt("z", pos.getZ());
+		request.putString("dimension", dimensionId == null ? "minecraft:overworld" : dimensionId);
+		consumer.accept(server, request);
 	}
 
 	private static NbtCompound treasurySnapshot(MinecraftServer server) {
