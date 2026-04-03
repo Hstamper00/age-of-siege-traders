@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "the_age_of_traders:block/enchantment_trader_top",
+    "bottom": "the_age_of_traders:block/trader_bottom",
+    "side": "the_age_of_traders:block/enchantment_trader_side"
+  }
+}

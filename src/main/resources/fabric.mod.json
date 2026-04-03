@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "the_age_of_traders",
+  "version": "${version}",
+  "name": "The Age Of Traders",
+  "description": "Standalone Fabric mod for trader-focused gameplay in the Ages Of Siege pack.",
+  "authors": [
+    "Harry",
+    "OpenAI Codex"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.stamperl.ageoftraders.TheAgeOfTradersMod"
+    ],
+    "client": [
+      "com.stamperl.ageoftraders.TheAgeOfTradersClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

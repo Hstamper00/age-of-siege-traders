@@ -1,0 +1,43 @@
+{
+  "textures": {
+    "particle": "the_age_of_traders:block/bank_pile"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2],
+      "to": [14, 4, 14],
+      "faces": {
+        "down": {"texture": "#particle"},
+        "up": {"texture": "#particle"},
+        "north": {"texture": "#particle"},
+        "south": {"texture": "#particle"},
+        "west": {"texture": "#particle"},
+        "east": {"texture": "#particle"}
+      }
+    },
+    {
+      "from": [3, 4, 3],
+      "to": [13, 7, 13],
+      "faces": {
+        "down": {"texture": "#particle"},
+        "up": {"texture": "#particle"},
+        "north": {"texture": "#particle"},
+        "south": {"texture": "#particle"},
+        "west": {"texture": "#particle"},
+        "east": {"texture": "#particle"}
+      }
+    },
+    {
+      "from": [5, 7, 5],
+      "to": [11, 10, 11],
+      "faces": {
+        "down": {"texture": "#particle"},
+        "up": {"texture": "#particle"},
+        "north": {"texture": "#particle"},
+        "south": {"texture": "#particle"},
+        "west": {"texture": "#particle"},
+        "east": {"texture": "#particle"}
+      }
+    }
+  ]
+}

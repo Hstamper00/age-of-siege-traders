@@ -1,0 +1,15 @@
+{
+  "item.the_age_of_traders.copper_coin": "Copper Coin",
+  "item.the_age_of_traders.iron_coin": "Iron Coin",
+  "item.the_age_of_traders.gold_coin": "Gold Coin",
+  "item.the_age_of_traders.diamond_coin": "Diamond Coin",
+  "item.the_age_of_traders.netherite_coin": "Netherite Coin",
+  "block.the_age_of_traders.bank": "Guild Bank Chest",
+  "block.the_age_of_traders.waystone": "Trader Waystone",
+  "block.the_age_of_traders.weapon_trader": "Weapon Trader Stall",
+  "block.the_age_of_traders.armor_trader": "Armor Trader Stall",
+  "block.the_age_of_traders.supplies_trader": "Provisioner Stall",
+  "block.the_age_of_traders.enchantment_trader": "Enchantment Trader Stall",
+  "block.the_age_of_traders.fortification_trader": "Fortification Trader Stall",
+  "item.the_age_of_traders.test_relic": "Trader's Relic"
+}

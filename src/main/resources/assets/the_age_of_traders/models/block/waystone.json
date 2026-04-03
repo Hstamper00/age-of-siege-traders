@@ -1,0 +1,43 @@
+{
+  "textures": {
+    "particle": "the_age_of_traders:block/waystone"
+  },
+  "elements": [
+    {
+      "from": [5, 0, 5],
+      "to": [11, 2, 11],
+      "faces": {
+        "down": {"texture": "#particle"},
+        "up": {"texture": "#particle"},
+        "north": {"texture": "#particle"},
+        "south": {"texture": "#particle"},
+        "west": {"texture": "#particle"},
+        "east": {"texture": "#particle"}
+      }
+    },
+    {
+      "from": [6, 2, 6],
+      "to": [10, 13, 10],
+      "faces": {
+        "down": {"texture": "#particle"},
+        "up": {"texture": "#particle"},
+        "north": {"texture": "#particle"},
+        "south": {"texture": "#particle"},
+        "west": {"texture": "#particle"},
+        "east": {"texture": "#particle"}
+      }
+    },
+    {
+      "from": [4, 13, 4],
+      "to": [12, 16, 12],
+      "faces": {
+        "down": {"texture": "#particle"},
+        "up": {"texture": "#particle"},
+        "north": {"texture": "#particle"},
+        "south": {"texture": "#particle"},
+        "west": {"texture": "#particle"},
+        "east": {"texture": "#particle"}
+      }
+    }
+  ]
+}
