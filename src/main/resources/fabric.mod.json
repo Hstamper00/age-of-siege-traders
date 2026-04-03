@@ -3,7 +3,7 @@
   "id": "the_age_of_traders",
   "version": "${version}",
   "name": "The Age Of Traders",
-  "description": "Standalone Fabric mod for trader-focused gameplay in the Ages Of Siege pack.",
+  "description": "Trader-focused Fabric mod for the Ages Of Siege pack, designed to run with the control mod.",
   "authors": [
     "Harry",
     "OpenAI Codex"
