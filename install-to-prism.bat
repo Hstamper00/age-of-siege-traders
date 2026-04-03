@@ -11,5 +11,5 @@ if not exist "%TOOLS_SCRIPT%" (
 	exit /b 1
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "%TOOLS_SCRIPT%" -JarDirectory "%SCRIPT_DIR%build\libs" -JarNamePattern "the-age-of-traders-*.jar" -InstanceName "%INSTANCE_NAME%"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%TOOLS_SCRIPT%" -JarDirectory "%SCRIPT_DIR%build\libs" -JarNamePattern "ages-of-siege-traders-*.jar" -InstanceName "%INSTANCE_NAME%"
 exit /b %ERRORLEVEL%
