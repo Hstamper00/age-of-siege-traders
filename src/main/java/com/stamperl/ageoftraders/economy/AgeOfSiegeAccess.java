@@ -22,6 +22,7 @@ public final class AgeOfSiegeAccess {
 	private static final String SET_TREASURY_KEY = "set_treasury";
 	private static final String SET_BANK_POSITION_KEY = "set_bank_position";
 	private static final String CLEAR_BANK_POSITION_KEY = "clear_bank_position";
+	private static final String TRY_TRACK_BANK_KEY = "try_track_bank";
 
 	private AgeOfSiegeAccess() {
 	}
@@ -111,6 +112,20 @@ public final class AgeOfSiegeAccess {
 		request.putInt("z", pos.getZ());
 		request.putString("dimension", dimensionId == null ? "minecraft:overworld" : dimensionId);
 		consumer.accept(server, request);
+	}
+
+	public static boolean tryTrackBank(MinecraftServer server, BlockPos pos, String dimensionId, int protectionCap) {
+		BiFunction<MinecraftServer, NbtCompound, Boolean> consumer = getApiEntry(TRY_TRACK_BANK_KEY);
+		if (consumer == null || pos == null) {
+			return false;
+		}
+		NbtCompound request = new NbtCompound();
+		request.putInt("x", pos.getX());
+		request.putInt("y", pos.getY());
+		request.putInt("z", pos.getZ());
+		request.putString("dimension", dimensionId == null ? "minecraft:overworld" : dimensionId);
+		request.putInt("protectionCap", protectionCap);
+		return Boolean.TRUE.equals(consumer.apply(server, request));
 	}
 
 	private static NbtCompound treasurySnapshot(MinecraftServer server) {

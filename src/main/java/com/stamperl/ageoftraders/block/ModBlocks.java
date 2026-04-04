@@ -61,6 +61,7 @@ public final class ModBlocks {
 			new BankBlock(
 				AbstractBlock.Settings.create()
 					.mapColor(MapColor.SPRUCE_BROWN)
+					.nonOpaque()
 					.strength(2.5F)
 					.sounds(BlockSoundGroup.WOOD)
 			)
